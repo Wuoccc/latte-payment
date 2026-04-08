@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phân Tích Kinh Tế Điện Mặt Trời</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .table-responsive { max-height: 500px; overflow-y: auto; }
+        thead th { position: sticky; top: 0; background: #1e293b; z-index: 1; }
+        thead tr:nth-child(2) th { top: 40px; }
+    </style>
+</head>
+<body>
+    <div class="container fade-in">
+        <header>
+            <h1>Phân Tích Đầu Tư & Trả Chậm Solar</h1>
+            <p>Giải pháp tính toán dòng tiền và hiệu quả kinh tế trả chậm</p>
+        </header>
+
+        <div class="layout-grid">
+            <aside class="glass-panel top-inputs">
+                <h2 style="margin-bottom: 1.5rem; font-size: 1.5rem;">Thông số đầu vào</h2>
+                
+                <div class="inputs-grid">
+                    <div class="input-group">
+                        <label for="locationSelect">Khu vực (HCMC)</label>
+                        <div class="input-wrapper">
+                            <select id="locationSelect" style="width: 100%; padding: 0.8rem 1rem; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: 8px; color: white; font-size: 1rem; cursor: pointer; outline: none;">
+                                <option value="10.7756,106.7019">Quận 1</option>
+                                <option value="10.7876,106.7452">Quận 2</option>
+                                <option value="10.7816,106.6833">Quận 3</option>
+                                <option value="10.7592,106.7032">Quận 4</option>
+                                <option value="10.7540,106.6631">Quận 5</option>
+                                <option value="10.7481,106.6352">Quận 6</option>
+                                <option value="10.7339,106.7262">Quận 7</option>
+                                <option value="10.7233,106.6267">Quận 8</option>
+                                <option value="10.8427,106.8152">Quận 9</option>
+                                <option value="10.7744,106.6661">Quận 10</option>
+                                <option value="10.7634,106.6450">Quận 11</option>
+                                <option value="10.8679,106.6385">Quận 12</option>
+                                <option value="10.7628,106.5910">Q. Bình Tân</option>
+                                <option value="10.8105,106.7091">Q. Bình Thạnh</option>
+                                <option value="10.8386,106.6659">Q. Gò Vấp</option>
+                                <option value="10.7997,106.6803">Q. Phú Nhuận</option>
+                                <option value="10.8015,106.6526">Q. Tân Bình</option>
+                                <option value="10.7909,106.6247">Q. Tân Phú</option>
+                                <option value="10.8231,106.7570" selected>TP. Thủ Đức</option>
+                                <option value="10.6865,106.5517">Huyện Bình Chánh</option>
+                                <option value="10.4079,106.8837">Huyện Cần Giờ</option>
+                                <option value="11.0028,106.5167">Huyện Củ Chi</option>
+                                <option value="10.8856,106.5938">Huyện Hóc Môn</option>
+                                <option value="10.6953,106.7323">Huyện Nhà Bè</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="solarCap">Công suất Solar</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="solarCap" value="10" step="0.1" min="0">
+                            <span class="input-suffix">kWp</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="bessCap">Dung lượng BESS</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="bessCap" value="10" step="0.1" min="0">
+                            <span class="input-suffix">kWh</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group" style="display: none;">
+                        <label for="solarPrice">Suất đầu tư Solar</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="solarPrice" value="20" step="0.1" min="0">
+                            <span class="input-suffix">Tr/kWp</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="depositPct">Tỷ lệ trả trước</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="depositPct" value="30" step="1" min="0" max="100">
+                            <span class="input-suffix">%</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="loanTerm">Thời hạn vay</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="loanTerm" value="4" step="1" min="1" max="20">
+                            <span class="input-suffix">Năm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-calculate" onclick="calculate()" style="margin-top: 1.5rem;">Tính Toán</button>
+            </aside>
+
+            <main id="resultsArea" class="glass-panel" style="display: none;">
+                <div class="summary-cards">
+                    <div class="card">
+                        <div class="card-title">Tổng Đầu Tư (CAPEX)</div>
+                        <div class="card-value" id="cardCapex">0</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Vốn Ban Đầu</div>
+                        <div class="card-value" id="cardDownPayment">0</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Tổng Nợ Phải Vay</div>
+                        <div class="card-value" id="cardLoanAmount">0</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Trả Góp / Tháng</div>
+                        <div class="card-value" id="cardMonthlyPay">0</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Tiết Kiệm TB / Tháng</div>
+                        <div class="card-value" id="cardAvgMonthlySavings">0</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Doanh Thu Năm 1</div>
+                        <div class="card-value" id="cardFirstYearRev">0</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Thời Gian Hoàn Vốn</div>
+                        <div class="card-value" id="cardRecoup">0 năm</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title" id="cardTotalProfitTitle">Tổng Lãi Ròng</div>
+                        <div class="card-value" id="cardTotalProfit">0</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="cashflowChart"></canvas>
+                </div>
+
+                <div class="table-responsive">
+                    <table id="resultTable">
+                        <thead>
+                            <tr>
+                                <th rowspan="2">Tháng</th>
+                                <th colspan="2">Sản lượng điện</th>
+                                <th colspan="2">Doanh thu</th>
+                                <th rowspan="2">Tổng Doanh thu<br>(Tiết kiệm)</th>
+                                <th rowspan="2">Chi phí<br>Trả góp</th>
+                                <th rowspan="2">Chi phí<br>Bảo trì</th>
+                                <th rowspan="2">Lợi nhuận<br>Ròng</th>
+                                <th rowspan="2">Lũy kế<br>Hoàn vốn</th>
+                            </tr>
+                            <tr>
+                                <th>Solar (kWh)</th>
+                                <th>BESS (kWh)</th>
+                                <th>Solar (đ)</th>
+                                <th>BESS (đ)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
