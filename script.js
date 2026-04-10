@@ -88,6 +88,7 @@ async function calculate() {
     let bessKwhOut_monthly = [];
     
     let hasRecouped = false;
+    let recoupMonth = 0;
 
     for (let yr = 1; yr <= projectionYears; yr++) {
         let yearRev = 0;
@@ -135,6 +136,9 @@ async function calculate() {
             // Tô vàng hàng tháng đầu tiên hòa vốn
             if (sumHoanVon >= 0 && !hasRecouped) {
                 hasRecouped = true;
+                let prevSum = sumHoanVon - netProfit;
+                let fraction = (prevSum < 0 && netProfit > 0) ? (-prevSum) / netProfit : 0;
+                recoupMonth = globalMo - 1 + fraction;
                 tr.style.backgroundColor = 'rgba(234, 179, 8, 0.5)';
                 tr.style.fontWeight = 'bold';
             }
@@ -162,19 +166,11 @@ async function calculate() {
         yearlyData.push({rev: yearRev});
     }
 
-    let avgRevLastYear = (yearlyData[loanTermYear - 1]?.rev || 0) / 12;
-    let nextYearMult = Math.pow(1.05, loanTermYear);
-    let annualRevAfterLoan = avgRevLastYear * 12 * nextYearMult;
-    
-    let yearsToRecoup = 0;
-    if (annualRevAfterLoan > 0) {
-        yearsToRecoup = (ownCap / annualRevAfterLoan) + loanTermYear;
-    }
-    
-    let recoupDisplay = "0 tháng";
-    if (yearsToRecoup > 0) {
-        let y = Math.floor(yearsToRecoup);
-        let m = Math.round((yearsToRecoup - y) * 12);
+    let recoupDisplay = "Chưa hoàn vốn";
+    if (hasRecouped) {
+        let exactYears = recoupMonth / 12;
+        let y = Math.floor(exactYears);
+        let m = Math.round((exactYears - y) * 12);
         if (m === 12) { y++; m = 0; }
         
         if (y === 0) {
@@ -183,6 +179,17 @@ async function calculate() {
             recoupDisplay = y + " năm";
         } else {
             recoupDisplay = y + " năm " + m + " tháng";
+        }
+    } else {
+        let lastYearNetProfit = chartProfit[chartProfit.length - 1] - chartProfit[chartProfit.length - 2];
+        if (lastYearNetProfit > 0) {
+            let remain = -sumHoanVon;
+            let extraYears = remain / lastYearNetProfit;
+            let totalYears = projectionYears + extraYears;
+            let y = Math.floor(totalYears);
+            let m = Math.round((totalYears - y) * 12);
+            if (m === 12) { y++; m = 0; }
+            recoupDisplay = `> ${y} năm ${m > 0 ? m + ' tháng' : ''}`;
         }
     }
 
